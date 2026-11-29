@@ -19,7 +19,7 @@ from typing import Any
 RELEASES: list[dict[str, Any]] = [
     {
         "version": "0.4.0",
-        "date": "2026-11-17",
+        "date": "2026-11-29",
         "important": [
             "Après une erreur temporaire (coupure réseau, fournisseur "
             "indisponible), une tâche repart d'elle-même après 5, 15 puis "
