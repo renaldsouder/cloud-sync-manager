@@ -118,7 +118,7 @@ def test_anonymised_package_names_nobody(
     task = payload["tasks"][0]
     # La racine du montage est une convention Unraid, pas une donnée
     # personnelle : elle reste, et situe le chemin.
-    assert task["local_path"].startswith(str(local_root))
+    assert task["local_path"].startswith(local_root.as_posix() + "/")
     event = next(e for e in task["runs"][0]["events"] if e["kind"] == "error")
     assert event["path"].endswith(".jpg"), "l'extension aide à diagnostiquer un filtre"
     assert "401" in event["message"], "la cause technique doit rester lisible"
@@ -159,6 +159,15 @@ def test_tokens_are_stable_so_shared_folders_stay_visible() -> None:
     assert first.split("/")[3] == second.split("/")[3]
     assert first != second
     assert names.local_path("/mnt/user") == "/mnt/user"
+
+
+def test_a_root_written_with_backslashes_is_still_kept() -> None:
+    """Sur un poste de développement Windows, la racine arrive avec des
+    « \\ » : elle doit rester reconnue, et seuls les dossiers sous elle
+    sont anonymisés."""
+    names = Anonymiser(True, ("C:\\appdata\\mnt\\user",))
+    assert names.local_path("C:\\appdata\\mnt\\user\\Photos Martin") == "C:/appdata/mnt/user/d-1"
+    assert names.local_path("C:\\appdata\\mnt\\user") == "C:/appdata/mnt/user"
 
 
 def test_messages_lose_known_names_but_keep_their_meaning() -> None:
