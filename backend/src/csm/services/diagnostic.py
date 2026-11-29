@@ -84,7 +84,16 @@ class Anonymiser:
         # Les racines autorisées sont des conventions Unraid (/mnt/user), pas
         # des informations personnelles : on les garde, elles situent un
         # chemin par rapport au montage du conteneur.
-        self._roots = tuple(sorted((r.rstrip("/") for r in roots if r), key=len, reverse=True))
+        # Normalisées comme les chemins comparés (local_path), sinon une racine
+        # écrite avec des « \\ » (poste de développement Windows) ne serait
+        # jamais reconnue et serait anonymisée segment par segment.
+        self._roots = tuple(
+            sorted(
+                (r.replace("\\", "/").rstrip("/") for r in roots if r),
+                key=len,
+                reverse=True,
+            )
+        )
         self._tokens: dict[tuple[str, str], str] = {}
         self._counters: dict[str, int] = {}
         #: Tout ce qui a été remplacé, pour le retirer aussi des messages.
